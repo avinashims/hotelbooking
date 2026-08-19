@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+frontend/node_modules
+frontend/dist
+**/.env
+**/.env.production
+*.log
+.DS_Store
+coverage
+agent-transcripts
+README.md
