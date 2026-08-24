@@ -56,18 +56,20 @@ UI: `http://localhost:5173` (Vite proxies `/api` to the Express server on port 3
 
 Or from the repo root after installing frontend deps: `npm run dev:web`
 
-## Deploy on DigitalOcean
+## Deploy (GitHub Actions + Docker)
 
-Production Docker stack publishes this app on **port 9000**. Your other apps stay on **8000** and **8080**. Postgres and Redis stay on the Docker network only.
+Production Docker stack publishes this app on **port 9000**. Postgres and Redis stay on the Docker network only.
+
+Pushes to `main` build images in GitHub Actions, push them to `ghcr.io`, then SSH to the server and run `docker compose pull`.
 
 Full steps: [deploy/README.md](deploy/README.md)
 
 Quick path:
 
-1. Push this repo to GitHub
-2. On the droplet: `bash deploy/setup-droplet.sh https://github.com/<you>/<repo>.git`
-3. Open `http://YOUR_DROPLET_IP:9000`
-4. Add GitHub secrets `DROPLET_HOST`, `DROPLET_USER`, `DROPLET_SSH_KEY` so pushes to `main` redeploy
+1. Repo is on GitHub: `https://github.com/avinashims/hotelbooking`
+2. On the server: `bash deploy/setup-droplet.sh https://github.com/avinashims/hotelbooking.git`
+3. Open `http://YOUR_SERVER_IP:9000`
+4. Add GitHub secrets `DROPLET_HOST`, `DROPLET_USER`, `DROPLET_SSH_KEY` so later pushes to `main` redeploy
 
 Seeded accounts:
 

@@ -54,3 +54,8 @@ echo
 echo "Hotel booking is up at http://${IP}:${APP_PORT}"
 echo "Health: http://${IP}:${APP_PORT}/api/health"
 echo "Login: guest@hotelbooking.dev / guest123"
+echo
+echo "Next: add GitHub Actions secrets so pushes to main redeploy this server:"
+echo "  DROPLET_HOST = $(curl -fsS https://ifconfig.me || echo YOUR_SERVER_IP)"
+echo "  DROPLET_USER = root"
+echo "  DROPLET_SSH_KEY = private key that can SSH into this server"

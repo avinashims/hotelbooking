@@ -1,59 +1,42 @@
-# Deploy hotel booking on DigitalOcean
+# Deploy hotel booking with GitHub Actions + Docker
 
-This stack uses its **own Docker network**. Postgres and Redis are not published on the host, so they will not clash with another app on `5432` / `6379`.
+Flow:
 
-This droplet already has apps on **8000** and **8080** (ShopVerse). Hotel booking uses **port 9000**.
+1. Push to `main` on GitHub
+2. GitHub Actions builds API and web images and pushes them to **GitHub Container Registry** (`ghcr.io`)
+3. The workflow SSHs into your server, pulls those images, and runs `docker compose`
 
-Your droplet is 1 vCPU / 2 GB. This app plus another project can be tight on RAM. The compose file sets memory limits; keep swap enabled.
+Postgres and Redis stay on the Docker network (not published on the host). The app listens on **port 9000**.
 
-## 1. Put the code on GitHub
+Your droplet is 1 vCPU / 2 GB. Building images in GitHub Actions keeps RAM free on the server. Compose still sets memory limits; keep swap enabled.
 
-From your laptop (PowerShell):
+## 1. Code on GitHub
 
-```powershell
-cd E:\hotelbooking
-git init
-git add .
-git commit -m "Add Docker production deploy and GitHub Actions"
-# create a repo on GitHub, then:
-git branch -M main
-git remote add origin https://github.com/<you>/<repo>.git
-git push -u origin main
-```
+Repo: `https://github.com/avinashims/hotelbooking.git`
 
-Do **not** commit `.env.production`.
+Do **not** commit `.env.production` or `.env.images`.
 
-## 2. Open port 9000
+## 2. First install on the server
 
-In DigitalOcean: **Networking → Firewalls** (or the droplet's firewall) add inbound **TCP 9000**.
-
-On the droplet, also:
+Open **TCP 9000** in the cloud firewall, then SSH in as root:
 
 ```bash
 ufw allow 9000/tcp
-ufw status
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/avinashims/hotelbooking/main/deploy/setup-droplet.sh)" -- https://github.com/avinashims/hotelbooking.git
 ```
 
-## 3. First install on the droplet
-
-SSH in as root, then:
+If the repo is private, clone with a token or SSH URL, then:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/<you>/<repo>/main/deploy/setup-droplet.sh)" -- https://github.com/<you>/<repo>.git
-```
-
-If curl of the raw file fails (private repo), clone first:
-
-```bash
-git clone https://github.com/<you>/<repo>.git /opt/hotelbooking
+git clone https://github.com/avinashims/hotelbooking.git /opt/hotelbooking
 bash /opt/hotelbooking/deploy/setup-droplet.sh
 ```
 
 Then open:
 
-`http://YOUR_DROPLET_IP:9000`
+`http://YOUR_SERVER_IP:9000`
 
-Health check: `http://YOUR_DROPLET_IP:9000/api/health`
+Health check: `http://YOUR_SERVER_IP:9000/api/health`
 
 Seeded login: `guest@hotelbooking.dev` / `guest123`
 
@@ -72,21 +55,28 @@ bash /opt/hotelbooking/deploy/deploy.sh
 ufw allow 9001/tcp
 ```
 
-## 4. GitHub Actions CI/CD
+## 3. GitHub Actions CI/CD
 
 In the GitHub repo: **Settings → Secrets and variables → Actions** add:
 
 | Secret | Value |
 | --- | --- |
-| `DROPLET_HOST` | Droplet public IP |
+| `DROPLET_HOST` | Server public IP |
 | `DROPLET_USER` | `root` |
 | `DROPLET_SSH_KEY` | Full private key (`-----BEGIN ... PRIVATE KEY-----`) |
 
-Optional: `DROPLET_SSH_PORT` (default 22), `DROPLET_SSH_PASSPHRASE` if the key has one.
+Optional: `DROPLET_SSH_PASSPHRASE` if the key has one.
 
-Use a **deploy key** dedicated to GitHub Actions:
+Images are pushed with `GITHUB_TOKEN` (no extra registry secret). Packages live at:
 
-On the droplet:
+- `ghcr.io/avinashims/hotelbooking-api`
+- `ghcr.io/avinashims/hotelbooking-web`
+
+If the repo is private, make those GHCR packages visible to the Actions token (they are linked to this repo by default).
+
+### Deploy SSH key
+
+On the server:
 
 ```bash
 ssh-keygen -t ed25519 -C "github-actions-hotelbooking" -f /root/.ssh/github_actions_hotelbooking -N ""
@@ -96,7 +86,7 @@ cat /root/.ssh/github_actions_hotelbooking
 
 Paste that **private** key into `DROPLET_SSH_KEY`.
 
-Every push to `main` SSHs in and runs `deploy/deploy.sh` (git pull + `docker compose up --build`). You can also run the workflow from the **Actions** tab.
+Every push to `main` builds images, SSHs in, and runs `deploy/deploy.sh` (git pull + `docker compose pull` + `up`). You can also run **CI/CD** from the **Actions** tab.
 
 ## Useful commands
 
