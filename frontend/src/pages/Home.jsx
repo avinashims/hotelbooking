@@ -29,7 +29,7 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="container">
-          <h1>Over 174,000+ hotels and homes across 35+ countries</h1>
+          <h1>Over 4,000+ hotels and homes across 35+ countries</h1>
           <p>Save more with Wizard membership, pay at hotel, and free cancellation.</p>
           <SearchBar />
         </div>
