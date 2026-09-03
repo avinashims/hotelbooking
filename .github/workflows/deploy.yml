@@ -38,8 +38,8 @@ jobs:
         run: |
           cp .env.production.example .env.production
           docker compose -f docker-compose.prod.yml --env-file .env.production config >/dev/null
-          docker compose -f docker-compose.data.yml --env-file .env.production config >/dev/null
-          docker network create hotelbooking_net || true
+          docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production config >/dev/null
+          docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d
           APP_PORT=9001 docker compose -p hotelbooking-blue -f docker-compose.app.yml --env-file .env.production config >/dev/null
 
       - name: Set up Docker Buildx

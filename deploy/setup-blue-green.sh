@@ -38,8 +38,6 @@ fi
 echo "Stopping legacy single-stack containers (volumes are kept)..."
 docker compose -p hotelbooking -f docker-compose.prod.yml --env-file .env.production down --remove-orphans 2>/dev/null || true
 
-docker network inspect hotelbooking_net >/dev/null 2>&1 || docker network create hotelbooking_net
-
 echo "Starting shared data stack (postgres, redis, pgadmin)..."
 docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d
 

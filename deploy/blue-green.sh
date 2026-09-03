@@ -57,7 +57,6 @@ inactive_slot() {
 }
 
 ensure_data_stack() {
-  docker network inspect hotelbooking_net >/dev/null 2>&1 || docker network create hotelbooking_net
   "${DATA_COMPOSE[@]}" up -d
 }
 
