@@ -104,6 +104,7 @@ wait_for_health() {
 
 compose_app() {
   local project="$1"
+  shift
   docker compose -p "$project" -f "$APP_COMPOSE_FILE" --env-file .env.production "$@"
 }
 
@@ -216,8 +217,14 @@ cmd_status() {
   active="$(read_active_slot)"
   echo "Active slot: ${active} (port $(slot_port "$active"))"
   echo "Public URL: http://$(curl -fsS https://ifconfig.me 2>/dev/null || hostname -I | awk '{print $1}'):${PUBLIC_PORT}"
+  echo
+  echo "=== Blue (${BLUE_PROJECT}) ==="
   compose_app "$BLUE_PROJECT" ps || true
+  echo
+  echo "=== Green (${GREEN_PROJECT}) ==="
   compose_app "$GREEN_PROJECT" ps || true
+  echo
+  echo "=== Data (hotelbooking-data) ==="
   "${DATA_COMPOSE[@]}" ps || true
 }
 
