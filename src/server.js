@@ -1,5 +1,5 @@
 const config = require('./config');
-//const { connectDb } = require('./config/db');
+const { connectDb } = require('./config/db');
 const { connectRedis } = require('./config/redis');
 const app = require('./app');
 
