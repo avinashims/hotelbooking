@@ -61,6 +61,7 @@ sed \
   deploy/nginx-router.conf.template > /etc/nginx/sites-available/hotelbooking-router
 
 ln -sf /etc/nginx/sites-available/hotelbooking-router /etc/nginx/sites-enabled/hotelbooking-router
+rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl enable nginx
 systemctl restart nginx

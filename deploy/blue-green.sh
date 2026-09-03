@@ -76,8 +76,9 @@ install_router() {
     apt-get update -y
     apt-get install -y nginx
   fi
-  mkdir -p /etc/nginx/sites-enabled
-  ln -sf "$ROUTER_CONF" "$ROUTER_LINK"
+mkdir -p /etc/nginx/sites-enabled
+rm -f /etc/nginx/sites-enabled/default
+ln -sf "$ROUTER_CONF" "$ROUTER_LINK"
   nginx -t
   systemctl enable nginx
   systemctl reload nginx || systemctl restart nginx

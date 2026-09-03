@@ -76,6 +76,7 @@ sed \
 
 mkdir -p /etc/nginx/sites-enabled
 ln -sf /etc/nginx/sites-available/hotelbooking-router /etc/nginx/sites-enabled/hotelbooking-router
+rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl enable nginx
 systemctl restart nginx
