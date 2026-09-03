@@ -58,6 +58,8 @@ networks:
 
 volumes:
   postgres_data:
+    external: true
     name: hotelbooking_postgres_data
   redis_data:
+    external: true
     name: hotelbooking_redis_data

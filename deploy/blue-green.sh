@@ -57,7 +57,9 @@ inactive_slot() {
 }
 
 ensure_data_stack() {
-  "${DATA_COMPOSE[@]}" up -d
+  docker rm -f hotelbooking-pgadmin 2>/dev/null || true
+  "${DATA_COMPOSE[@]}" up -d postgres redis
+  "${DATA_COMPOSE[@]}" up -d pgadmin 2>/dev/null || log "pgAdmin not started (port 5050 may be in use)"
 }
 
 write_router_config() {

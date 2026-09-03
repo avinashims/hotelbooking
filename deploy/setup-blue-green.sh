@@ -39,7 +39,10 @@ echo "Stopping legacy single-stack containers (volumes are kept)..."
 docker compose -p hotelbooking -f docker-compose.prod.yml --env-file .env.production down --remove-orphans 2>/dev/null || true
 
 echo "Starting shared data stack (postgres, redis, pgadmin)..."
-docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d
+docker rm -f hotelbooking-pgadmin 2>/dev/null || true
+docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d postgres redis
+docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d pgadmin 2>/dev/null || \
+  echo "pgAdmin skipped (port 5050 in use — stop old container: docker rm -f hotelbooking-pgadmin)"
 
 echo "Deploying initial BLUE slot on 127.0.0.1:${BLUE_PORT}..."
 APP_PORT="$BLUE_PORT" RUN_WORKERS=true docker compose -p hotelbooking-blue \

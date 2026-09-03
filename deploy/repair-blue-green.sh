@@ -31,7 +31,10 @@ if docker network inspect hotelbooking_net >/dev/null 2>&1; then
 fi
 
 log "Starting data stack (postgres, redis, pgadmin)..."
-docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d
+docker rm -f hotelbooking-pgadmin 2>/dev/null || true
+docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d postgres redis
+docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d pgadmin 2>/dev/null || \
+  log "pgAdmin skipped (port 5050 may be in use — app deploy will continue)"
 
 log "Waiting for postgres..."
 for _ in $(seq 1 30); do
