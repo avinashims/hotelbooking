@@ -13,7 +13,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - hotelbooking_net
+      hotelbooking_net:
+        aliases:
+          - postgres
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hotel} -d ${POSTGRES_DB:-hotelbooking}"]
       interval: 5s
@@ -29,7 +31,9 @@ services:
     volumes:
       - redis_data:/data
     networks:
-      - hotelbooking_net
+      hotelbooking_net:
+        aliases:
+          - redis
     restart: unless-stopped
     mem_limit: 96m
 
