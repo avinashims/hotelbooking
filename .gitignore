@@ -4,6 +4,7 @@ frontend/dist/
 .env
 .env.production
 .env.images
+.active-slot
 *.log
 .DS_Store
 coverage/

@@ -1,0 +1,59 @@
+# Shared data layer for blue-green deploys (postgres, redis, pgadmin).
+# Start once: docker compose -p hotelbooking-data -f docker-compose.data.yml --env-file .env.production up -d
+
+name: hotelbooking-data
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hotel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hotel}
+      POSTGRES_DB: ${POSTGRES_DB:-hotelbooking}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hotelbooking_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hotel} -d ${POSTGRES_DB:-hotelbooking}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["postgres", "-c", "shared_buffers=64MB"]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - hotelbooking_net
+    restart: unless-stopped
+    mem_limit: 96m
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@hotelbooking.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    networks:
+      - hotelbooking_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 256m
+
+networks:
+  hotelbooking_net:
+    name: hotelbooking_net
+
+volumes:
+  postgres_data:
+    name: hotelbooking_postgres_data
+  redis_data:
+    name: hotelbooking_redis_data

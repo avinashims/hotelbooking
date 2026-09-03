@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Production deploy entrypoint. Uses blue-green when docker-compose.app.yml exists.
+
 cd /opt/hotelbooking
+
+if [ -f deploy/blue-green.sh ] && [ -f docker-compose.app.yml ]; then
+  exec bash deploy/blue-green.sh deploy
+fi
+
+# Legacy single-stack deploy (fallback)
+set -euo pipefail
 
 if [ -d .git ]; then
   git fetch origin

@@ -62,14 +62,14 @@ Production Docker stack publishes this app on **port 9000**. Postgres and Redis 
 
 Pushes to `main` build images in GitHub Actions, push them to `ghcr.io`, then SSH to the server and run `docker compose pull`.
 
-Full steps: [deploy/README.md](deploy/README.md)
+**Full step-by-step guide:** [deploy/README.md](deploy/README.md) (includes **blue-green** zero-downtime deploy)
 
 Quick path:
 
 1. Repo is on GitHub: `https://github.com/avinashims/hotelbooking`
-2. On the server: `bash deploy/setup-droplet.sh https://github.com/avinashims/hotelbooking.git`
+2. On the server: `bash deploy/setup-blue-green.sh`
 3. Open `http://YOUR_SERVER_IP:9000`
-4. Add GitHub secrets `DROPLET_HOST`, `DROPLET_USER`, `DROPLET_SSH_KEY` so later pushes to `main` redeploy
+4. Add GitHub secrets `DROPLET_HOST`, `DROPLET_USER`, `DROPLET_SSH_KEY` so later pushes to `main` redeploy with zero downtime
 
 Seeded accounts:
 
