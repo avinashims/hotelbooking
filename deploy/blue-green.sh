@@ -110,6 +110,21 @@ compose_app() {
   docker compose -p "$project" -f "$APP_COMPOSE_FILE" --env-file .env.production "$@"
 }
 
+wait_for_api_healthy() {
+  local project="$1"
+  local tries="${2:-60}"
+  log "Waiting for API container health (${project})..."
+  for _ in $(seq 1 "$tries"); do
+    local status
+    status="$(compose_app "$project" ps api --format '{{.Health}}' 2>/dev/null | head -1 || true)"
+    if [ "$status" = "healthy" ]; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
 deploy_slot() {
   local slot="$1"
   local port
@@ -132,10 +147,18 @@ deploy_slot() {
 
   if [ "${PULL_IMAGES:-false}" = "true" ]; then
     compose_app "$project" pull api web
-    APP_PORT="$port" RUN_WORKERS="$workers" compose_app "$project" up -d --remove-orphans --no-build
+    APP_PORT="$port" RUN_WORKERS="$workers" compose_app "$project" up -d --no-deps --remove-orphans --no-build api
   else
-    APP_PORT="$port" RUN_WORKERS="$workers" compose_app "$project" up -d --remove-orphans --build
+    APP_PORT="$port" RUN_WORKERS="$workers" compose_app "$project" up -d --no-deps --remove-orphans --build api
   fi
+
+  if ! wait_for_api_healthy "$project"; then
+    log "API failed health check for ${slot}:"
+    compose_app "$project" logs --tail 80 api || true
+    return 1
+  fi
+
+  APP_PORT="$port" compose_app "$project" up -d --no-build web
 }
 
 stop_slot() {
@@ -164,12 +187,15 @@ cmd_deploy() {
 
   log "Active slot: ${active} (:${active_port}) → deploying to ${inactive} (:${inactive_port})"
 
-  deploy_slot "$inactive" "false"
+  if ! deploy_slot "$inactive" "false"; then
+    log "Deploy to ${inactive} failed."
+    stop_slot "$inactive"
+    exit 1
+  fi
 
   if ! wait_for_health "$inactive_port"; then
-    log "Health check failed on ${inactive}. Rolling back deploy slot."
+    log "Web health check failed on ${inactive}."
     stop_slot "$inactive"
-    compose_app "$(slot_project "$inactive")" logs --tail 80 api || true
     exit 1
   fi
 
