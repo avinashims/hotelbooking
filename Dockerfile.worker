@@ -1,0 +1,16 @@
+# Background worker image (BullMQ jobs: bookings, refunds, cache warm-up)
+# Same Node app as the API — only the start command differs.
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+COPY src ./src
+
+ENV NODE_ENV=production
+
+# No HTTP port — workers talk to Redis + Postgres only
+CMD ["node", "src/jobs/workers.js"]

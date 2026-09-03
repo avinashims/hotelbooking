@@ -36,8 +36,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
-      DATABASE_URL: postgres://${POSTGRES_USER:-hotel}:${POSTGRES_PASSWORD:-hotel}@postgres:5432/${POSTGRES_DB:-hotelbooking}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
       REDIS_URL: redis://redis:6379
+      # Set RUN_WORKERS=false in .env.production when using the separate worker service
+      RUN_WORKERS: ${RUN_WORKERS:-true}
     depends_on:
       postgres:
         condition: service_healthy
@@ -72,6 +75,43 @@ services:
         condition: service_healthy
     restart: unless-stopped
     mem_limit: 64m
+
+  # Optional: run BullMQ workers in a separate container (saves API RAM under load).
+  # Enable: docker compose --profile worker -f docker-compose.prod.yml --env-file .env.production up -d
+  # Also set RUN_WORKERS=false in .env.production so jobs are not duplicated.
+  worker:
+    profiles: ["worker"]
+    image: ${WORKER_IMAGE:-hotelbooking-worker:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 256m
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@hotelbooking.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 256m
 
 volumes:
   postgres_data:

@@ -3,4 +3,5 @@
 *.yaml text eol=lf
 deploy/nginx.conf text eol=lf
 Dockerfile text eol=lf
+Dockerfile.worker text eol=lf
 frontend/Dockerfile text eol=lf
